@@ -24,5 +24,19 @@ training stack, kernels, evaluation harness and release tooling.
 All are sparse MoE: sigmoid-routed experts plus a shared expert, and sliding-window plus global attention. Scores are on full test
 sets with lm-eval 0.4.13; see the [results table](https://github.com/epode-lab/epode#results).
 
+### Inference
+
+[Odyssey 15B on one GPU](https://github.com/epode-lab/epode/tree/main/odyssey/inference): fused Triton decode, 4-bit experts, INT8
+weights and KV cache, 8.1 GiB of weights. Same GPU, against vLLM serving Qwen2.5-7B in FP8:
+
+| GPU | Batch 1 | Batch 32 | Batch 256 |
+|---|--:|--:|--:|
+| A40 | 3.1× faster | 1.5× faster | 1.8× faster |
+| RTX 4090 | 3.8× faster | 1.7× faster | 1.2× faster |
+| H100 SXM | 1.5× faster | 1.1× faster | 0.8× (in progress) |
+
+It also runs in [llama.cpp](https://github.com/epode-lab/epode/tree/main/odyssey/inference/llama_cpp) on CPUs, Macs and other GPUs
+(Q4_K_M: 9.2 GB, +0.4 % perplexity).
+
 <sub>Code: Apache-2.0. Weights: CC BY-NC 4.0, not public yet; for research access, open an issue in
 [epode-lab/epode](https://github.com/epode-lab/epode/issues).</sub>
