@@ -1,58 +1,79 @@
-<div align="center">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img alt="Epode Lab: sparse mixture-of-experts language models, trained from scratch" src="assets/banner-light.svg" width="100%">
+  </picture>
+</p>
 
-# Epode Lab
+<p align="center">
+  <a href="https://github.com/epode-lab/epode"><b>Models and training</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/epode-lab/epode-posttraining"><b>Post-training</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/epode-lab/epode-eval"><b>Evaluation</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/epode-lab/epode-inference"><b>Inference</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/epode-lab/epode/blob/main/docs/Epode_Technical_Report.pdf"><b>Technical report</b></a>
+</p>
 
-**Sparse mixture-of-experts language models, trained from scratch on a small compute budget.**
+Epode is a family of decoder-only, sparse mixture-of-experts language models built end to end in the open: data pipeline and
+decontamination, tokenizer, training stack and kernels, post-training, evaluation and inference. Every model routes each token to a
+few experts through a sigmoid router, keeps one shared expert, and mixes sliding-window with global attention. Epode is a final-year
+project at the School of Computer Science, University of Birmingham.
 
-[Models and training](https://github.com/epode-lab/epode) · [Post-training](https://github.com/epode-lab/epode-posttraining) · [Evaluation](https://github.com/epode-lab/epode-eval) · [Inference](https://github.com/epode-lab/epode-inference) · [Technical report](https://github.com/epode-lab/epode/blob/main/docs/Epode_Technical_Report.pdf)
+## Models
 
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/family-dark.svg">
+  <img alt="Benchmarks of the five Epode base models: avg8, MMLU, GSM8K and HumanEval" src="assets/family-light.svg" width="100%">
+</picture>
 
-Epode is a family of decoder-only language models built end to end in the open: data pipeline, decontamination, tokenizer, training
-stack, kernels, post-training, evaluation and inference. It is a final-year project at the School of Computer Science, University of
-Birmingham.
+| Model | Base | Chat | Model card |
+|---|---|---|---|
+| Note 0.5B · Verse 1B · Canto 3.3B | weights on request | weights on request | [Note](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Note-0.5B-Instruct.md) · [Verse](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Verse-1B-Instruct.md) · [Canto](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Canto-3.3B-Instruct.md) |
+| Saga 7B | weights on request | weights on request | [Base](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Saga-7B.md) · [Instruct](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Saga-7B-Instruct.md) |
+| **Odyssey 15B** | pretraining, 159B of 300B tokens | post-training in progress | [Odyssey 15B](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Odyssey-15B.md) |
 
-### Repositories
+## Odyssey 15B
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/odyssey-dark.svg">
+  <img alt="Odyssey 15B: pretraining progress and latest benchmark scores" src="assets/odyssey-light.svg" width="100%">
+</picture>
+
+- **Chat.** Supervised fine-tuning on teacher-written answers and short multiple-choice rows reaches IFEval 52.5 and MMLU 50.8
+  (zero-shot chat), with 98.7 % natural stops and 2.3 % repetition loops.
+- **Reasoning.** Reinforcement learning with verified rewards (GRPO) lifts GSM8K from 60.4 to 63.0; longer runs on prompts chosen
+  for learning signal are under way.
+- **Long context.** 58M tokens of long-document training lift RULER from 40.6 to 56.3 at 8K tokens and from 11.5 to 18.8 at 32K;
+  training continues to 64K and beyond.
+- **Training stack.** Full-parameter post-training of all 15.1B parameters on one B300 at 40,000 tokens / s for 32K rows; RL
+  sampling through a colocated vLLM server at 53,000 tokens / s, with the trained weights pushed into it after every step.
+
+Full tables: [base models](https://github.com/epode-lab/epode#results) ·
+[post-training](https://github.com/epode-lab/epode-posttraining/tree/main/odyssey/posttrain) ·
+[evaluation](https://github.com/epode-lab/epode-eval/tree/main/results)
+
+## Repositories
 
 | Repository | What it holds |
 |---|---|
-| [epode](https://github.com/epode-lab/epode) | Base models: data pipeline, tokenizer, training stack and kernels, evaluation harness, model and data cards, technical report |
-| [epode-posttraining](https://github.com/epode-lab/epode-posttraining) | Chat models: SFT, DPO, self-sampled RFT, RL with verifiable rewards, reasoning mode, long-context training, function calling, weight interpolation |
-| [epode-eval](https://github.com/epode-lab/epode-eval) | Evaluation for any model (Hugging Face or OpenAI-compatible server): 13 chat tasks with uncertainty, long-context benchmarks to 128K, RealBench tokenizer-independent minimal pairs, everyday language, release checks |
-| [epode-inference](https://github.com/epode-lab/epode-inference) | Serving: Odyssey 15B on one GPU with fused Triton decode, 4-bit experts and INT8 weights and KV cache; llama.cpp support |
+| [**epode**](https://github.com/epode-lab/epode) | Base models: data pipeline, tokenizer, training stack and kernels, evaluation harness, model and data cards, technical report |
+| [**epode-posttraining**](https://github.com/epode-lab/epode-posttraining) | Chat models: SFT, DPO, rejection sampling, RL with verifiable rewards, long-context training, function calling, serving for RL |
+| [**epode-eval**](https://github.com/epode-lab/epode-eval) | Evaluation of any model (Hugging Face or OpenAI-compatible server): 13 chat tasks with confidence intervals, long context to 128K, tokenizer-independent RealBench |
+| [**epode-inference**](https://github.com/epode-lab/epode-inference) | Odyssey 15B on one GPU: fused Triton decode, 4-bit experts, INT8 weights and KV cache, llama.cpp support |
 
-### Models
+## Inference
 
-| Model | Parameters (total / active) | Training tokens | Status |
-|---|---|--:|---|
-| Note 0.5B | 0.49B / 0.17B | 47B | base + Instruct; weights on request |
-| Verse 1B | 1.12B / 0.31B | 54B | base + Instruct; weights on request |
-| Canto 3.3B | 3.30B / 0.87B | 112B | base + Instruct; weights on request |
-| Saga 7B | 6.93B / 1.39B | 106B | base + Instruct; weights on request |
-| **Odyssey 15B** | 15.1B / 1.87B | 159B of 300B planned | pretraining continues; post-training in progress |
-
-All are sparse MoE: sigmoid-routed experts plus a shared expert, and sliding-window plus global attention.
-
-**Odyssey 15B, latest** (checkpoint average to step 38,000, lm-eval 0.4.13): avg8 70.94, MMLU 52.07, MMLU-Pro 26.88, GSM8K 59.29,
-MBPP 46.60. On RealBench, which compares models regardless of tokenizer, it scores 84.73 (Qwen3-1.7B-Base 85.27, Saga 7B 84.08).
-Its first chat post-training run reaches IFEval 52.5 and MMLU 50.8 (zero-shot chat), with 98.7 % natural stops and 2.3 % loops.
-Long-context training is under way: after 52M tokens, RULER at 8K rose from 40.6 to 56.3. Full tables:
-[base models](https://github.com/epode-lab/epode#results), [post-training](https://github.com/epode-lab/epode-posttraining/tree/main/odyssey/posttrain),
-[evaluation](https://github.com/epode-lab/epode-eval/tree/main/results).
-
-### Inference
-
-[epode-inference](https://github.com/epode-lab/epode-inference), Odyssey 15B on one GPU: 8.1 GiB of weights. Same GPU, against vLLM
-serving Qwen2.5-7B in FP8:
+Odyssey 15B runs on one GPU in 8.1 GiB of weights. Decode speed against vLLM serving Qwen2.5-7B in FP8 on the same GPU:
 
 | GPU | Batch 1 | Batch 32 | Batch 128 | Batch 256 |
 |---|--:|--:|--:|--:|
-| A40 | 3.1× faster | 1.5× faster | 1.5× faster | 1.8× faster |
-| RTX 4090 | 3.8× faster | 1.7× faster | 1.3× faster | 1.4× faster |
-| H100 SXM | 1.5× faster | 1.2× faster | 1.06× faster | 0.95× (in progress) |
+| A40 | 3.1× | 1.5× | 1.5× | 1.8× |
+| RTX 4090 | 3.8× | 1.7× | 1.3× | 1.4× |
+| H100 SXM | 1.5× | 1.2× | 1.06× | 0.95× |
 
 It also runs in [llama.cpp](https://github.com/epode-lab/epode-inference/tree/main/llama_cpp) on CPUs, Macs and other GPUs
-(Q4_K_M: 9.2 GB, +0.4 % perplexity; 2.0–3.1× faster than Qwen2.5-7B in the same build on an RTX 4090 and an Apple M4).
+(Q4_K_M: 9.2 GB, +0.4 % perplexity).
+
+---
 
 <sub>Code: Apache-2.0. Weights: CC BY-NC 4.0, not public yet; for research access, open an issue in
-[epode-lab/epode](https://github.com/epode-lab/epode/issues).</sub>
+[epode-lab/epode](https://github.com/epode-lab/epode/issues). Benchmarks: lm-eval 0.4.13 unless stated.</sub>
