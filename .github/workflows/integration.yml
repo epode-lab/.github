@@ -1,0 +1,67 @@
+# Cross-repository test of the Epode repositories that share an interface, on CPU:
+#
+#   * one tool call through the epode-inference server, driven by the epode-agent harness and read by the epode-eval backend
+#     (epode-inference tests/integration), on a tiny model fitted for a few seconds;
+#   * the evaluation report and the checkpoint manifest that the code writes, validated against the schemas in epode specs/.
+#
+# The calling repository is tested at the commit of the run; the others at their main branch. A change that breaks the shared
+# interface therefore fails in the repository that makes it. Called with:
+#
+#   jobs:
+#     integration:
+#       uses: epode-lab/.github/.github/workflows/integration.yml@main
+name: Integration (shared)
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tool-call-and-specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: epode-lab/epode-inference
+          ref: ${{ github.repository == 'epode-lab/epode-inference' && github.sha || 'main' }}
+          path: epode-inference
+      - uses: actions/checkout@v7
+        with:
+          repository: epode-lab/epode-eval
+          ref: ${{ github.repository == 'epode-lab/epode-eval' && github.sha || 'main' }}
+          path: epode-eval
+      - uses: actions/checkout@v7
+        with:
+          repository: epode-lab/epode-agent
+          ref: ${{ github.repository == 'epode-lab/epode-agent' && github.sha || 'main' }}
+          path: epode-agent
+      - uses: actions/checkout@v7
+        with:
+          repository: epode-lab/epode
+          ref: ${{ github.repository == 'epode-lab/epode' && github.sha || 'main' }}
+          path: epode
+          sparse-checkout: specs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install (CPU only)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "pytest>=8" "transformers>=4.56,<5" safetensors tokenizers jsonschema
+          python -m pip install -e ./epode-agent -e ./epode-eval
+      - name: The three packages import (otherwise the test would be skipped, not failed)
+        working-directory: epode-inference
+        run: python -c "import epode_infer, epode_agent, epode_eval, torch, transformers"
+      - name: One tool call across server, agent harness and evaluation backend
+        working-directory: epode-inference
+        run: python -m pytest tests/integration -rs
+      - name: Written files follow the specifications
+        env:
+          EPODE_SPECS: ${{ github.workspace }}/epode/specs
+        run: |
+          (cd epode-eval && python -m pytest tests/test_run.py -k specification -rs)
+          (cd epode-inference && python -m pytest tests/test_checkpoint.py -k specification -rs)

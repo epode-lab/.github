@@ -11,7 +11,9 @@
   <a href="https://github.com/epode-lab/epode-eval"><b>Evaluation</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/epode-lab/epode-inference"><b>Inference</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/epode-lab/epode-agent"><b>Agent</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/epode-lab/epode/blob/main/docs/Epode_Technical_Report.pdf"><b>Technical report</b></a>
+  <a href="https://github.com/epode-lab/epode/blob/main/docs/Epode_Technical_Report.pdf"><b>Technical report</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/epode-lab/epode/tree/main/specs"><b>Specifications</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/epode-lab/epode/blob/main/docs/ROADMAP.md"><b>Roadmap</b></a>
 </p>
 
 Epode is a family of decoder-only, sparse mixture-of-experts language models built end to end in the open: data pipeline and
@@ -63,7 +65,20 @@ Full tables: [base models](https://github.com/epode-lab/epode#results) ·
 
 ## Inference
 
-Odyssey 15B runs on one GPU in 8.1 GiB of weights. Decode speed against vLLM serving Qwen2.5-7B in FP8 on the same GPU:
+Odyssey 15B runs on one GPU in 8.1 GiB of weights.
+
+**The engine, on the same model.** The same Odyssey checkpoint on one H100 SXM, in this engine and in a vLLM port of the model
+(FP8 weights, activations and KV cache); milliseconds per decode step, lower is faster:
+
+| Odyssey 15B on an H100 | Batch 1 | 8 | 32 | 64 | 128 | 256 | Prefill, tokens / s |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| epode-inference | **2.63** | **2.99** | **4.04** | **4.74** | **5.97** | 8.7–9.0 | 107,000 |
+| vLLM | 3.07 | 3.48 | 4.25 | 4.83 | 6.23 | 8.99 | **143,118** |
+
+Decoding is 1.17× faster at batch 1–8 and 1–5 % faster at batch 32–256; vLLM prefills the same model 1.3× faster.
+
+**Across models.** Decode speed against vLLM serving Qwen2.5-7B in FP8 on the same GPU. This compares a 15B mixture-of-experts
+model with a 7B dense model, so it measures the model and the engine together, not the engine alone:
 
 | GPU | Batch 1 | Batch 32 | Batch 128 | Batch 256 |
 |---|--:|--:|--:|--:|
@@ -77,4 +92,6 @@ It also runs in [llama.cpp](https://github.com/epode-lab/epode-inference/tree/ma
 ---
 
 <sub>Code: Apache-2.0. Weights: CC BY-NC 4.0, not public yet; for research access, open an issue in
-[epode-lab/epode](https://github.com/epode-lab/epode/issues). Benchmarks: lm-eval 0.4.13 unless stated.</sub>
+[epode-lab/epode](https://github.com/epode-lab/epode/issues). Benchmarks: lm-eval 0.4.13 unless stated. Every published number is
+Official, Experimental or Estimated, as defined in the
+[result classes](https://github.com/epode-lab/epode/blob/main/specs/result-classes.md).</sub>
