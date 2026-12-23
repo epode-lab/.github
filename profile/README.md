@@ -59,7 +59,7 @@ Full tables: [base models](https://github.com/epode-lab/epode#results) ·
 | [**epode-posttraining**](https://github.com/epode-lab/epode-posttraining) | Chat models: SFT, DPO, rejection sampling, RL with verifiable rewards, long-context training, function calling, serving for RL |
 | [**epode-eval**](https://github.com/epode-lab/epode-eval) | Evaluation of any model (Hugging Face or OpenAI-compatible server): 13 chat tasks with confidence intervals, long context to 128K, tokenizer-independent RealBench, frontier sets (OlympiadBench, AIME, HLE, SimpleQA, LiveCodeBench) |
 | [**epode-inference**](https://github.com/epode-lab/epode-inference) | Odyssey 15B on one GPU: fused Triton decode, 4-bit experts, INT8 weights and KV cache, llama.cpp support |
-| [**epode-agent**](https://github.com/epode-lab/epode-agent) | Agent runtime for the chat models: tool-calling loop over an OpenAI-compatible server, Python, calculator and workspace tools, tool-use evaluation |
+| [**epode-agent**](https://github.com/epode-lab/epode-agent) | Agent harness: workspace file and document editing with undo, shell and Python, parallel tool calls, multi-agent teams, verifiable task environments for evaluation and agent training |
 
 ## Inference
 
