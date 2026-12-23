@@ -18,8 +18,8 @@
 
 Epode is a family of decoder-only, sparse mixture-of-experts language models built end to end in the open: data pipeline and
 decontamination, tokenizer, training stack and kernels, post-training, evaluation and inference. Every model routes each token to a
-few experts through a sigmoid router, keeps one shared expert, and mixes sliding-window with global attention. Epode is a final-year
-project at the School of Computer Science, University of Birmingham.
+few experts through a sigmoid router, keeps one shared expert, and mixes sliding-window with global attention. Epode is a one-person
+research project by Yin Li.
 
 ## Models
 

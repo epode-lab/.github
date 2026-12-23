@@ -1,6 +1,6 @@
 # Contributing to Epode Lab
 
-Thanks for your interest. Epode is a research project with a small team, so please read this before opening an issue or a pull request.
+Thanks for your interest. Epode is a one-person research project, so replies can take a few days; please read this before opening an issue or a pull request.
 
 - **Bugs and questions.** Open an issue in the repository it concerns ([epode](https://github.com/epode-lab/epode) for models, training
   and evaluation; [epode-inference](https://github.com/epode-lab/epode-inference) for inference and llama.cpp). Include the exact
