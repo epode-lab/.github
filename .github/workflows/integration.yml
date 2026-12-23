@@ -2,7 +2,8 @@
 #
 #   * one tool call through the epode-inference server, driven by the epode-agent harness and read by the epode-eval backend
 #     (epode-inference tests/integration), on a tiny model fitted for a few seconds;
-#   * the evaluation report and the checkpoint manifest that the code writes, validated against the schemas in epode specs/.
+#   * the evaluation report and the checkpoint manifest that the code writes, validated against the schemas in epode specs/;
+#   * make smoke: train a tiny model, convert and verify the checkpoint, serve it, evaluate two tasks, run one agent task.
 #
 # The calling repository is tested at the commit of the run; the others at their main branch. A change that breaks the shared
 # interface therefore fails in the repository that makes it. Called with:
@@ -43,7 +44,9 @@ jobs:
           repository: epode-lab/epode
           ref: ${{ github.repository == 'epode-lab/epode' && github.sha || 'main' }}
           path: epode
-          sparse-checkout: specs
+          sparse-checkout: |
+            specs
+            tools/smoke
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -65,3 +68,5 @@ jobs:
         run: |
           (cd epode-eval && python -m pytest tests/test_run.py -k specification -rs)
           (cd epode-inference && python -m pytest tests/test_checkpoint.py -k specification -rs)
+      - name: The whole stack on a tiny model (make smoke)
+        run: python epode/tools/smoke/smoke.py
