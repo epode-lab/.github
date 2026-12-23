@@ -29,7 +29,7 @@ project at the School of Computer Science, University of Birmingham.
 |---|---|---|---|
 | Note 0.5B · Verse 1B · Canto 3.3B | weights on request | weights on request | [Note](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Note-0.5B-Instruct.md) · [Verse](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Verse-1B-Instruct.md) · [Canto](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Canto-3.3B-Instruct.md) |
 | Saga 7B | weights on request | weights on request | [Base](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Saga-7B.md) · [Instruct](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Saga-7B-Instruct.md) |
-| **Odyssey 15B** | pretraining, 161B of 300B tokens | post-training in progress | [Odyssey 15B](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Odyssey-15B.md) |
+| **Odyssey 15B** | pretraining, 163B of 300B tokens | post-training in progress | [Odyssey 15B](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Odyssey-15B.md) |
 
 ## Odyssey 15B
 
