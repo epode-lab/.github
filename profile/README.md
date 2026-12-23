@@ -29,7 +29,7 @@ project at the School of Computer Science, University of Birmingham.
 |---|---|---|---|
 | Note 0.5B · Verse 1B · Canto 3.3B | weights on request | weights on request | [Note](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Note-0.5B-Instruct.md) · [Verse](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Verse-1B-Instruct.md) · [Canto](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Canto-3.3B-Instruct.md) |
 | Saga 7B | weights on request | weights on request | [Base](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Saga-7B.md) · [Instruct](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Saga-7B-Instruct.md) |
-| **Odyssey 15B** | pretraining, 159B of 300B tokens | post-training in progress | [Odyssey 15B](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Odyssey-15B.md) |
+| **Odyssey 15B** | pretraining, 161B of 300B tokens | post-training in progress | [Odyssey 15B](https://github.com/epode-lab/epode/blob/main/docs/MODEL_CARD_Odyssey-15B.md) |
 
 ## Odyssey 15B
 
@@ -38,10 +38,9 @@ project at the School of Computer Science, University of Birmingham.
   <img alt="Odyssey 15B: pretraining progress and latest benchmark scores" src="assets/odyssey-light.svg" width="100%">
 </picture>
 
-- **Chat.** Supervised fine-tuning on teacher-written answers and short multiple-choice rows reaches IFEval 52.5 and MMLU 50.8
-  (zero-shot chat), with 98.7 % natural stops and 2.3 % repetition loops.
-- **Reasoning.** Reinforcement learning with verified rewards (GRPO) lifts GSM8K from 60.4 to 63.0; longer runs on prompts chosen
-  for learning signal are under way.
+- **Chat.** Supervised fine-tuning on teacher-written answers and short multiple-choice rows, then reinforcement learning with
+  verified rewards (GRPO, 150 rounds on instruction, code and maths prompts chosen for learning signal) reaches IFEval 60.4,
+  GSM8K 64.4, HumanEval 50.0 and MMLU 51.8 (zero-shot chat), up from 52.5, 60.4, 48.8 and 50.8 after SFT.
 - **Long context.** 58M tokens of long-document training lift RULER from 40.6 to 56.3 at 8K tokens and from 11.5 to 18.8 at 32K;
   training continues to 64K and beyond.
 - **Training stack.** Full-parameter post-training of all 15.1B parameters on one B300 at 40,000 tokens / s for 32K rows; RL
