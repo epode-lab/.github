@@ -1,5 +1,6 @@
-# Shared CI of the Epode repositories: lint, a compile check of every file, the CPU tests on each Python version, and on a
-# release tag the check that the tag equals the package version. Called from each repository's own workflow:
+# Shared CI of the Epode repositories: lint, a compile check of every file, the CPU tests on each Python version, the package
+# check (the built wheel installed alone in a fresh environment on Python 3.10-3.12, then used), and on a release tag the check that
+# the tag equals the package version. Called from each repository's own workflow:
 #
 #   jobs:
 #     ci:
@@ -39,6 +40,14 @@ on:
         default: '["3.10", "3.12"]'
       version-command:
         description: A command that prints the package version. On a tag vX.Y.Z it must print X.Y.Z.
+        type: string
+        default: ""
+      package-prerequisites:
+        description: Commands run in the fresh environment of the package check before the wheel is installed (e.g. the CPU build of torch).
+        type: string
+        default: ""
+      package-smoke:
+        description: Commands run against the built wheel, installed alone in a fresh environment on Python 3.10, 3.11 and 3.12, from outside the checkout. Empty = no package check.
         type: string
         default: ""
 
@@ -102,3 +111,32 @@ jobs:
           version="$(${{ inputs.version-command }})"
           echo "tag $TAG, package version $version"
           test "v$version" = "$TAG"
+
+  package:
+    # The wheel as a user gets it: built from the checkout, installed with one command into an empty environment, used from
+    # outside the checkout (so nothing is imported from the source tree).
+    if: ${{ inputs.package-smoke != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build the source archive and the wheel
+        run: python -m pip install --upgrade pip build && python -m build
+      - name: Install the wheel alone, in a fresh environment
+        run: |
+          python -m venv "$RUNNER_TEMP/pkg" && . "$RUNNER_TEMP/pkg/bin/activate"
+          python -m pip install --upgrade pip
+          ${{ inputs.package-prerequisites }}
+          python -m pip install dist/*.whl
+      - name: The installed package works
+        working-directory: ${{ runner.temp }}
+        run: |
+          . "$RUNNER_TEMP/pkg/bin/activate"
+          ${{ inputs.package-smoke }}

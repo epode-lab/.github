@@ -1,0 +1,75 @@
+# Shared release of the Epode repositories. On a tag vX.Y.Z it builds the release files, checks the wheel in a fresh environment,
+# writes SHA256SUMS and attaches everything to the GitHub release of the tag (creating the release if there is none). Nothing is
+# published to a package index. Called from each repository's own workflow, after its CI:
+#
+#   jobs:
+#     release:
+#       if: startsWith(github.ref, 'refs/tags/v')
+#       needs: [ci]
+#       permissions:
+#         contents: write
+#       uses: epode-lab/.github/.github/workflows/release.yml@main
+#       with:
+#         package-smoke: epode-eval --help
+#
+# Install a release wheel with one command:
+#   pip install https://github.com/epode-lab/<repository>/releases/download/vX.Y.Z/<wheel file>
+name: Release (shared)
+
+on:
+  workflow_call:
+    inputs:
+      build:
+        description: Commands that put the release files into dist/.
+        type: string
+        default: python -m build
+      package-prerequisites:
+        description: Commands run in the fresh environment before the wheel is installed (e.g. the CPU build of torch).
+        type: string
+        default: ""
+      package-smoke:
+        description: Commands run against the installed wheel, from outside the checkout. Empty = no wheel check (no wheel built).
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build the release files
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python -m pip install --upgrade pip build
+          ${{ inputs.build }}
+          ls -l dist
+      - name: The wheel installs alone and works
+        if: ${{ inputs.package-smoke != '' }}
+        run: |
+          python -m venv "$RUNNER_TEMP/pkg" && . "$RUNNER_TEMP/pkg/bin/activate"
+          python -m pip install --upgrade pip
+          ${{ inputs.package-prerequisites }}
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          ${{ inputs.package-smoke }}
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Attach the files to the GitHub release of the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --verify-tag --title "$TAG" --notes "Release files with SHA256SUMS. Changes: CHANGELOG.md."
+          fi
