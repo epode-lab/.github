@@ -62,11 +62,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Install (CPU only), as the Tiny Epode quick start does
+      - name: Install (CPU only) with the fixed versions of tiny/constraints.txt, as the Tiny Epode quick start does
         run: |
           python -m pip install --upgrade pip
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "pytest>=8" -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt
+          python -m pip install torch -c epode/tiny/constraints.txt --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest -e ./epode-inference -e ./epode-eval -e ./epode-agent -r epode/tiny/requirements.txt \
+            -c epode/tiny/constraints.txt
       - name: The packages import (otherwise the tests would be skipped, not failed)
         working-directory: epode-inference
         run: python -c "import epode_infer, epode_agent, epode_eval, torch, transformers, jsonschema"
@@ -89,7 +90,7 @@ jobs:
         run: python tiny/compare.py tiny_run_first tiny_run
       - name: The documentation site, built from the specifications, the READMEs, the records and this run's reports (not deployed)
         run: |
-          python -m pip install "mkdocs>=1.6,<2"
+          python -m pip install mkdocs -c epode/tiny/constraints.txt
           python epode/site/build.py --tiny-run epode/tiny_run
           python -m mkdocs build --strict -f epode/site/build/mkdocs.yml
       - name: Keep the records and reports of the run
